@@ -7,14 +7,14 @@ published (Instagram, Argenprop, Inmobusqueda, MercadoLibre, ...).
 ## Structure
 - pnpm workspace + Turborepo. Apps in `apps/`, shared code in `packages/`.
 - `apps/web`: Next.js (App Router) + Tailwind + shadcn/ui
-- `apps/api`: NestJS (CommonJS) + TypeORM + PostgreSQL
+- `apps/api`: NestJS (ESM) + TypeORM + PostgreSQL
 - Only the API talks to the database. The web app never imports TypeORM.
 
 ## Commands
 - `pnpm dev`: web (:3000) and api (:3001)
 - `docker compose up -d db`: start Postgres
 - Migrations (from apps/api): `pnpm migration:generate src/migrations/Name`, then `pnpm migration:run`
-- API tests: Jest. Web tests: Vitest.
+- API tests: Vitest. Web tests: Vitest.
 
 ## Conventions
 - TypeScript strict. Package scope `@inmomanager/*`.
@@ -27,7 +27,7 @@ published (Instagram, Argenprop, Inmobusqueda, MercadoLibre, ...).
 - All entities extend BaseEntity (uuid id, createdAt, updatedAt, deletedAt).
 - Money: bigint in minor units (cents) with the `bigintToNumber` transformer, plus a currency column. Never floats.
 - Enums are `varchar` + TypeScript union types, never native Postgres enums.
-- `synchronize` is always false. Every schema change goes through a migration.
+- `synchronize` is true in development (auto-sync tables from entities), false in production. Every schema change should go through a migration before production deployment.
 - Never edit a migration that has already been run; create a new one.
 - Files are stored as storage keys, never full URLs.
 - Credentials for platform accounts are encrypted at the application level, never stored plain.

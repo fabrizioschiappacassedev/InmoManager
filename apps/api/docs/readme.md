@@ -7,14 +7,14 @@ published (Instagram, Argenprop, Inmobusqueda, MercadoLibre, ...).
 ## Structure
 - pnpm workspace + Turborepo. Apps in `apps/`, shared code in `packages/`.
 - `apps/web`: Next.js (App Router) + Tailwind + shadcn/ui
-- `apps/api`: NestJS (CommonJS) + TypeORM + PostgreSQL
+- `apps/api`: NestJS (ESM) + TypeORM + PostgreSQL
 - Only the API talks to the database. The web app never imports TypeORM.
 
 ## Commands
 - `pnpm dev`: web (:3000) and api (:3001)
 - `docker compose up -d db`: start Postgres
 - Migrations (from apps/api): `pnpm migration:generate src/migrations/Name`, then `pnpm migration:run`
-- API tests: Jest. Web tests: Vitest.
+- API tests: Vitest. Web tests: Vitest.
 
 ## Conventions
 - TypeScript strict. Package scope `@inmomanager/*`.
@@ -22,12 +22,14 @@ published (Instagram, Argenprop, Inmobusqueda, MercadoLibre, ...).
 - DTOs use class-validator; endpoints documented with @nestjs/swagger.
 - List endpoints are paginated and return `{ items, meta }`.
 - Schema-First / Type-Driven Development
+- **ESM Import Extensions:** All relative imports in source files (`.ts`) and test files (`.test.ts`) must use `.js` extensions (e.g., `import { X } from './x.js'`) due to ESM requirements with `moduleResolution: "nodenext"`.
+- **Test Framework:** Vitest is used for API tests with unplugin-swc for proper NestJS decorator support.
 ## Database rules (details in @docs/database.md)
 - Single tenant: NO agencyId columns. One agency per deployment.
 - All entities extend BaseEntity (uuid id, createdAt, updatedAt, deletedAt).
 - Money: bigint in minor units (cents) with the `bigintToNumber` transformer, plus a currency column. Never floats.
 - Enums are `varchar` + TypeScript union types, never native Postgres enums.
-- `synchronize` is always false. Every schema change goes through a migration.
+- `synchronize` is true in development (auto-sync tables from entities), false in production. Every schema change should go through a migration before production deployment.
 - Never edit a migration that has already been run; create a new one.
 - Files are stored as storage keys, never full URLs.
 - Credentials for platform accounts are encrypted at the application level, never stored plain.
@@ -53,12 +55,12 @@ You must strictly follow a Schema-First and Test-Driven Development (TDD) workfl
 3. **Review:** Present the complete schema/type changes to the user. **Stop and wait for explicit approval** before writing any application logic.
 
 #### Phase 2: Test-Driven Development (TDD)
-1. **Write the Tests First:** Once schemas are approved, write Jest tests *before* writing the actual implementation.
+1. **Write the Tests First:** Once schemas are approved, write Vitest tests *before* writing the actual implementation.
    - For backend: Write NestJS service unit tests.
    - For frontend: Do not write tests.
 2. **Verify Failure (Red):** Run or simulate the tests to confirm they fail strictly due to missing implementation code, not compilation/syntax errors.
 3. **Implement Minimum Code (Green):** Write the minimal NestJS service logic code required to make the tests pass.
-4. **Refactor:** Clean up, handle edge cases, and optimize while keeping the Jest suite green.
+4. **Refactor:** Clean up, handle edge cases, and optimize while keeping the test suite green.
 
 ## Publishing strategy
 Manual first: staff mark a listing as published and paste the link. Automation
@@ -79,5 +81,8 @@ options per portal are unverified; confirm with the client before building.
 - Co-owners: a property currently has a single owner. Add a join table if needed.
 - Roles beyond admin/agent.
 - Whether tenants/contracts/payments are in scope later.
+
+## Infrastructure Debt / Known Issues
+- **TypeORM Migrations with ESM:** TypeORM CLI has compatibility issues with ESM configuration. Currently using `synchronize: true` in development mode to auto-create tables. Migrations need to be configured before production deployment. This may require downgrading TypeORM or using an alternative migration tool.
 
 @docs/database.md
