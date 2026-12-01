@@ -8,6 +8,10 @@ import { PropertiesModule } from './modules/properties/properties.module.js';
 import { BranchesModule } from './modules/branches/branches.module.js';
 import { ContactsModule } from './modules/contacts/contacts.module.js';
 import { AgencySettingsModule } from './modules/agency-settings/agency-settings.module.js';
+import { PlatformsModule } from './modules/platforms/platforms.module.js';
+import { PlatformAccountsModule } from './modules/platform-accounts/platform-accounts.module.js';
+import { ListingsModule } from './modules/listings/listings.module.js';
+import { PublicationsModule } from './modules/publications/publications.module.js';
 import { validateEnv } from './config/env.js';
 
 @Module({
@@ -22,6 +26,10 @@ import { validateEnv } from './config/env.js';
     BranchesModule,
     ContactsModule,
     AgencySettingsModule,
+    PlatformsModule,
+    PlatformAccountsModule,
+    ListingsModule,
+    PublicationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
