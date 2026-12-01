@@ -5,6 +5,9 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from './typeorm/typeorm.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PropertiesModule } from './modules/properties/properties.module.js';
+import { BranchesModule } from './modules/branches/branches.module.js';
+import { ContactsModule } from './modules/contacts/contacts.module.js';
+import { AgencySettingsModule } from './modules/agency-settings/agency-settings.module.js';
 import { validateEnv } from './config/env.js';
 
 @Module({
@@ -16,6 +19,9 @@ import { validateEnv } from './config/env.js';
     TypeOrmModule,
     HealthModule,
     PropertiesModule,
+    BranchesModule,
+    ContactsModule,
+    AgencySettingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

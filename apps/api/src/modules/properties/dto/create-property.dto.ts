@@ -1,7 +1,7 @@
 import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsEnum, IsNotEmpty, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AddressDto } from './address.dto.js';
+import { AddressDto } from '../../../common/dto/address.dto.js';
 
 export type PropertyType = 'apartment' | 'house' | 'ph' | 'land' | 'office' | 'commercial' | 'garage';
 

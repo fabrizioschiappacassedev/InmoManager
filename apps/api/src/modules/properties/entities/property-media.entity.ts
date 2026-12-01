@@ -6,6 +6,7 @@ export type MediaType = 'photo' | 'video' | 'floorplan';
 
 @Entity('property_media')
 @Index('idx_property_media_propertyId')
+@Index('idx_property_media_isCover', ['propertyId', 'isCover'], { unique: true, where: '"isCover" = true' })
 export class PropertyMedia extends BaseEntity {
   @Column({ name: 'propertyId', type: 'uuid' })
   propertyId: string;

@@ -1,53 +1,53 @@
 import { IsString, IsOptional, IsNumber } from 'class-validator';
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class AddressDto {
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsString()
   @IsOptional()
   street?: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsString()
   @IsOptional()
   number?: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsString()
   @IsOptional()
   floor?: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsString()
   @IsOptional()
   unit?: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsString()
   @IsOptional()
   neighborhood?: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsString()
   @IsOptional()
   city?: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsString()
   @IsOptional()
   province?: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsString()
   @IsOptional()
   postalCode?: string;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsNumber()
   @IsOptional()
   lat?: number;
 
-  @ApiPropertyOptional()
+  @ApiProperty()
   @IsNumber()
   @IsOptional()
   lng?: number;
