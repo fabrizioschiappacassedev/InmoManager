@@ -13,6 +13,7 @@ import { PlatformAccountsModule } from './modules/platform-accounts/platform-acc
 import { ListingsModule } from './modules/listings/listings.module.js';
 import { PublicationsModule } from './modules/publications/publications.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { validateEnv } from './config/env.js';
 
 @Module({
@@ -32,6 +33,7 @@ import { validateEnv } from './config/env.js';
     ListingsModule,
     PublicationsModule,
     UsersModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

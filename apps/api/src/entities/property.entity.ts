@@ -5,15 +5,16 @@ import { Address } from './address.entity.js';
 export type PropertyType = 'apartment' | 'house' | 'ph' | 'land' | 'office' | 'commercial' | 'garage';
 
 @Entity('properties')
-@Index('idx_properties_branchId')
-@Index('idx_properties_type')
+@Index('idx_properties_city_neighborhood', ['address.city', 'address.neighborhood'])
 export class Property extends BaseEntity {
   @Column({ unique: true, type: 'varchar' })
   code: string;
 
+  @Index('idx_properties_type')
   @Column({ type: 'varchar' })
   type: PropertyType;
 
+  @Index('idx_properties_branchId')
   @Column({ name: 'branchId', type: 'varchar' })
   branchId: string;
 

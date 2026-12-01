@@ -32,6 +32,7 @@ describe('BranchesService', () => {
     openingHours: { monday: '9-18', tuesday: '9-18' },
     isActive: true,
     isMain: true,
+    propertySeq: 0,
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
     deletedAt: null,

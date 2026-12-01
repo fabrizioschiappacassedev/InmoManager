@@ -31,4 +31,7 @@ export class Branch extends BaseEntity {
 
   @Column({ type: 'boolean', default: false })
   isMain: boolean;
+
+  @Column({ type: 'int', default: 0 })
+  propertySeq: number;
 }

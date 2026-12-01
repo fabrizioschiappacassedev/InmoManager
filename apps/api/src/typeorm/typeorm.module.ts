@@ -18,7 +18,7 @@ const __dirname = dirname(__filename);
         type: 'postgres',
         url: configService.get<string>('DATABASE_URL'),
         entities: [join(__dirname, '../**/*.entity{.ts,.js}')],
-        synchronize: false,
+        synchronize: process.env.TYPEORM_SYNC === 'true',
       }),
     }),
   ],

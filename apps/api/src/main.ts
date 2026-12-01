@@ -6,6 +6,10 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const corsOrigin = process.env.CORS_ORIGIN;
+  app.enableCors(
+    corsOrigin ? { origin: corsOrigin.split(',').map((o) => o.trim()) } : undefined,
+  );
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, transform: true }),
   );
@@ -13,7 +17,11 @@ async function bootstrap() {
 
   const doc = SwaggerModule.createDocument(
     app,
-    new DocumentBuilder().setTitle('InmoManager API').setVersion('0.1').build(),
+    new DocumentBuilder()
+      .setTitle('InmoManager API')
+      .setVersion('0.1')
+      .addBearerAuth()
+      .build(),
   );
   SwaggerModule.setup('docs', app, doc);
 

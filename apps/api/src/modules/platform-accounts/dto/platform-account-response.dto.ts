@@ -13,8 +13,8 @@ export class PlatformAccountResponseDto {
   @ApiProperty()
   displayName: string;
 
-  @ApiProperty({ required: false })
-  credentials: Record<string, string> | null;
+  @ApiProperty()
+  hasCredentials: boolean;
 
   @ApiProperty()
   isActive: boolean;
@@ -34,7 +34,7 @@ export class PlatformAccountResponseDto {
       platformId: account.platformId,
       branchId: account.branchId,
       displayName: account.displayName,
-      credentials: account.credentials,
+      hasCredentials: account.credentials !== null,
       isActive: account.isActive,
       createdAt: account.createdAt,
       updatedAt: account.updatedAt,

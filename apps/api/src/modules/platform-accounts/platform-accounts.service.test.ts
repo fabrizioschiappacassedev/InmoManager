@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { PlatformAccount } from '../../entities/platform-account.entity.js';
 import { PlatformAccountsService } from './platform-accounts.service.js';
+import { EncryptionService } from '../../common/encryption.service.js';
 import { CreatePlatformAccountDto } from './dto/create-platform-account.dto.js';
 import { UpdatePlatformAccountDto } from './dto/update-platform-account.dto.js';
 import { ListPlatformAccountsDto } from './dto/list-platform-accounts.dto.js';
@@ -15,7 +16,7 @@ describe('PlatformAccountsService', () => {
     platformId: '123e4567-e89b-12d3-a456-426614174005',
     branchId: '123e4567-e89b-12d3-a456-426614174002',
     displayName: 'Instagram Main',
-    credentials: { username: 'user', password: 'pass' },
+    credentials: 'encrypted-payload',
     isActive: true,
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
@@ -31,6 +32,11 @@ describe('PlatformAccountsService', () => {
     softDelete: vi.fn(),
   };
 
+  const mockEncryptionService = {
+    encrypt: vi.fn((value: string) => `encrypted:${value}`),
+    decrypt: vi.fn((value: string) => value.replace('encrypted:', '')),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -38,6 +44,10 @@ describe('PlatformAccountsService', () => {
         {
           provide: getRepositoryToken(PlatformAccount),
           useValue: mockRepository,
+        },
+        {
+          provide: EncryptionService,
+          useValue: mockEncryptionService,
         },
       ],
     }).compile();
@@ -64,7 +74,16 @@ describe('PlatformAccountsService', () => {
 
       const result = await service.create(createDto);
 
-      expect(mockRepository.create).toHaveBeenCalledWith(createDto);
+      expect(mockEncryptionService.encrypt).toHaveBeenCalledWith(
+        JSON.stringify(createDto.credentials),
+      );
+      expect(mockRepository.create).toHaveBeenCalledWith({
+        platformId: createDto.platformId,
+        branchId: createDto.branchId,
+        displayName: createDto.displayName,
+        isActive: createDto.isActive,
+        credentials: `encrypted:${JSON.stringify(createDto.credentials)}`,
+      });
       expect(mockRepository.save).toHaveBeenCalledWith(mockAccount);
       expect(result).toEqual(mockAccount);
     });

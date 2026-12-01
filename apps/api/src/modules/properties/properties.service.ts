@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Property } from '../../entities/property.entity.js';
+import { Branch } from '../../entities/branch.entity.js';
 import { CreatePropertyDto } from './dto/create-property.dto.js';
 import { UpdatePropertyDto } from './dto/update-property.dto.js';
 import { ListPropertiesDto } from './dto/list-properties.dto.js';
@@ -15,8 +16,27 @@ export class PropertiesService {
   ) {}
 
   async create(createPropertyDto: CreatePropertyDto): Promise<Property> {
-    const property = this.propertyRepository.create(createPropertyDto);
-    return this.propertyRepository.save(property);
+    return this.propertyRepository.manager.transaction(async (manager) => {
+      const branch = await manager.findOne(Branch, {
+        where: { id: createPropertyDto.branchId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!branch) {
+        throw new NotFoundException(
+          `Branch ${createPropertyDto.branchId} not found`,
+        );
+      }
+
+      branch.propertySeq += 1;
+      await manager.save(branch);
+
+      const code = `${branch.code}-${String(branch.propertySeq).padStart(4, '0')}`;
+      const property = manager.create(
+        Property,
+        Object.assign({}, createPropertyDto, { code }),
+      );
+      return manager.save(property);
+    });
   }
 
   async findAll(query: ListPropertiesDto) {

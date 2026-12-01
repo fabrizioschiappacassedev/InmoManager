@@ -6,11 +6,6 @@ import { AddressDto } from '../../../common/dto/address.dto.js';
 export type PropertyType = 'apartment' | 'house' | 'ph' | 'land' | 'office' | 'commercial' | 'garage';
 
 export class CreatePropertyDto {
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  code: string;
-
   @ApiProperty({ enum: ['apartment', 'house', 'ph', 'land', 'office', 'commercial', 'garage'] })
   @IsEnum(['apartment', 'house', 'ph', 'land', 'office', 'commercial', 'garage'])
   type: PropertyType;

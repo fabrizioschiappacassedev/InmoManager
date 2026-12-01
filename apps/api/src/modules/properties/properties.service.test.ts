@@ -1,11 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Property } from '../../entities/property.entity.js';
+import { Branch } from '../../entities/branch.entity.js';
 import { PropertiesService } from './properties.service.js';
 import { CreatePropertyDto } from './dto/create-property.dto.js';
 import { UpdatePropertyDto } from './dto/update-property.dto.js';
 import { ListPropertiesDto } from './dto/list-properties.dto.js';
 import { vi } from 'vitest';
+import { NotFoundException } from '@nestjs/common';
 
 describe('PropertiesService', () => {
   let service: PropertiesService;
@@ -44,6 +46,19 @@ describe('PropertiesService', () => {
     deletedAt: null,
   };
 
+  const mockBranch = {
+    id: 'branch-123',
+    code: 'CEN',
+    name: 'Casa Central',
+    propertySeq: 41,
+  } as unknown as Branch;
+
+  const mockManager = {
+    findOne: vi.fn(),
+    save: vi.fn(),
+    create: vi.fn(),
+  };
+
   const mockRepository = {
     create: vi.fn(),
     save: vi.fn(),
@@ -52,6 +67,11 @@ describe('PropertiesService', () => {
     update: vi.fn(),
     softDelete: vi.fn(),
     count: vi.fn(),
+    manager: {
+      transaction: vi.fn((cb: (m: typeof mockManager) => unknown) =>
+        cb(mockManager),
+      ),
+    },
   };
 
   beforeEach(async () => {
@@ -73,43 +93,61 @@ describe('PropertiesService', () => {
   });
 
   describe('create', () => {
-    it('should create a property', async () => {
-      const createDto: CreatePropertyDto = {
-        code: 'CEN-0042',
-        type: 'apartment',
-        branchId: 'branch-123',
-        address: {
-          street: 'Av. Corrientes',
-          number: '1234',
-          floor: '3',
-          unit: 'A',
-          neighborhood: 'Palermo',
-          city: 'Buenos Aires',
-          province: 'Buenos Aires',
-          postalCode: 'C1414',
-          lat: -34.588,
-          lng: -58.429,
-        },
-        coveredArea: 85,
-        totalArea: 100,
-        rooms: 3,
-        bedrooms: 2,
-        bathrooms: 2,
-        garages: 1,
-        ageYears: 10,
-        amenities: ['balcony', 'pool'],
-        description: 'Nice apartment',
-        internalNotes: 'Owner motivated',
-      };
+    const createDto: CreatePropertyDto = {
+      type: 'apartment',
+      branchId: 'branch-123',
+      address: {
+        street: 'Av. Corrientes',
+        number: '1234',
+        floor: '3',
+        unit: 'A',
+        neighborhood: 'Palermo',
+        city: 'Buenos Aires',
+        province: 'Buenos Aires',
+        postalCode: 'C1414',
+        lat: -34.588,
+        lng: -58.429,
+      },
+      coveredArea: 85,
+      totalArea: 100,
+      rooms: 3,
+      bedrooms: 2,
+      bathrooms: 2,
+      garages: 1,
+      ageYears: 10,
+      amenities: ['balcony', 'pool'],
+      description: 'Nice apartment',
+      internalNotes: 'Owner motivated',
+    };
 
-      mockRepository.create.mockReturnValue(mockProperty);
-      mockRepository.save.mockResolvedValue(mockProperty);
+    it('should create a property with generated code', async () => {
+      mockManager.findOne.mockResolvedValue(Object.assign({}, mockBranch));
+      mockManager.save
+        .mockResolvedValueOnce(
+          Object.assign({}, mockBranch, { propertySeq: 42 }),
+        )
+        .mockResolvedValueOnce(mockProperty);
+      mockManager.create.mockReturnValue(mockProperty);
 
       const result = await service.create(createDto);
 
-      expect(mockRepository.create).toHaveBeenCalledWith(createDto);
-      expect(mockRepository.save).toHaveBeenCalledWith(mockProperty);
+      expect(mockManager.findOne).toHaveBeenCalledWith(Branch, {
+        where: { id: 'branch-123' },
+        lock: { mode: 'pessimistic_write' },
+      });
+      expect(mockManager.create).toHaveBeenCalledWith(
+        Property,
+        Object.assign({}, createDto, { code: 'CEN-0042' }),
+      );
       expect(result).toEqual(mockProperty);
+    });
+
+    it('should throw NotFoundException when branch does not exist', async () => {
+      mockManager.findOne.mockResolvedValue(null);
+
+      await expect(service.create(createDto)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 

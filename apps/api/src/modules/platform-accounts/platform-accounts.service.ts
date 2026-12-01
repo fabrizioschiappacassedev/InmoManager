@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PlatformAccount } from '../../entities/platform-account.entity.js';
+import { EncryptionService } from '../../common/encryption.service.js';
 import { CreatePlatformAccountDto } from './dto/create-platform-account.dto.js';
 import { UpdatePlatformAccountDto } from './dto/update-platform-account.dto.js';
 import { ListPlatformAccountsDto } from './dto/list-platform-accounts.dto.js';
@@ -12,11 +13,25 @@ export class PlatformAccountsService {
   constructor(
     @InjectRepository(PlatformAccount)
     private accountRepository: Repository<PlatformAccount>,
+    private readonly encryptionService: EncryptionService,
   ) {}
 
   async create(createDto: CreatePlatformAccountDto): Promise<PlatformAccount> {
-    const account = this.accountRepository.create(createDto);
+    const { credentials, ...rest } = createDto;
+    const account = this.accountRepository.create({
+      ...rest,
+      credentials: credentials
+        ? this.encryptionService.encrypt(JSON.stringify(credentials))
+        : null,
+    });
     return this.accountRepository.save(account);
+  }
+
+  getCredentials(account: PlatformAccount): Record<string, string> | null {
+    if (!account.credentials) {
+      return null;
+    }
+    return JSON.parse(this.encryptionService.decrypt(account.credentials));
   }
 
   async findAll(listDto: ListPlatformAccountsDto): Promise<{
@@ -58,7 +73,13 @@ export class PlatformAccountsService {
     if (!account) {
       return null;
     }
-    const updated = Object.assign({}, account, updateDto);
+    const { credentials, ...rest } = updateDto;
+    const updated = Object.assign({}, account, rest);
+    if (credentials !== undefined) {
+      updated.credentials = credentials
+        ? this.encryptionService.encrypt(JSON.stringify(credentials))
+        : null;
+    }
     return this.accountRepository.save(updated);
   }
 

@@ -24,8 +24,8 @@ export class PlatformAccount extends BaseEntity {
   @Column({ type: 'varchar' })
   displayName: string;
 
-  @Column({ type: 'jsonb', nullable: true })
-  credentials: Record<string, string> | null;
+  @Column({ type: 'text', nullable: true })
+  credentials: string | null;
 
   @Column({ type: 'boolean', default: true })
   isActive: boolean;

@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import type { UserRole } from '../../../entities/user.entity.js';
 
 export class UserResponseDto {
   @ApiProperty()
@@ -9,6 +10,9 @@ export class UserResponseDto {
 
   @ApiProperty()
   name: string;
+
+  @ApiProperty({ enum: ['admin', 'agent'] })
+  role: UserRole;
 
   @ApiProperty()
   isActive: boolean;
@@ -30,6 +34,7 @@ export class UserResponseDto {
       id: user.id,
       email: user.email,
       name: user.name,
+      role: user.role,
       isActive: user.isActive,
       branchIds: user.branches?.map((b: any) => b.id) || [],
       createdAt: user.createdAt,
